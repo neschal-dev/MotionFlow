@@ -1,0 +1,16 @@
+# Test strategy
+
+| Layer | Tool | Covers |
+|---|---|---|
+| Unit | Vitest (`npm test`) | Bridge, host dispatcher with a fake AE, ES3 syntax of host files; later all of `core/` |
+| API probe | `tests/ae/probe-temporal-ease.jsx` | Whether real AE matches the conversion model and how setters behave |
+| Integration | `.jsx` suites in `tests/ae/` (M3, M4) | Build a temporary comp, apply, compare `valueAtTime` samples and full snapshots, clean up |
+| Manual | `tests/ae/milestone-N.md` | Docking, reload, undo, real projects |
+
+## Milestone 4 acceptance
+- Sampled values match the curve within 0.1% of the segment's change (or path length).
+- Times, values, spatial data, roving, and unselected keys identical to the snapshot.
+- One Undo restores everything.
+- Matrix: 1D, 2D, 3D, spatial straight and curved, separated dimensions, negative change, zero change, overshoot, adjacent segments, first and last keys, Hold and Linear neighbours, stretched and reversed layers, short (1 frame) and long segments, 1,000+ keys.
+
+A passing unit test never counts as proof of After Effects behaviour.
