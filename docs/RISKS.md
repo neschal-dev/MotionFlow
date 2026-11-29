@@ -9,7 +9,7 @@ For a segment with duration `dt` and value change `dv`, and a curve `(x1, y1, x2
     inInfluence  = 100 * (1 - x2)
     inSpeed      = (dv / dt) * (1 - y2) / (1 - x2)
 
-Derivation: this assumes AE draws the value graph as a cubic Bezier whose handles have time length `influence * dt` and slope `speed`. Under that model the conversion is exact algebra. **The model itself must be confirmed in After Effects**: run `tests/ae/probe-temporal-ease.jsx`.
+Derivation: this assumes AE draws the value graph as a cubic Bezier whose handles have time length `influence * dt` and slope `speed`. Under that model the conversion is exact algebra. **Confirmed in After Effects 27.0** for rotation, scale and Position (see `PROGRESS.md`). Re-run `tests/ae/probe-temporal-ease.jsx` on other versions.
 
 Inverse (inspection):
 
@@ -24,7 +24,7 @@ Inverse (inspection):
 | Multidimensional, not spatial (Scale) | One ease per dimension | Compute each from its own `dv`; exact under the model |
 | Dimension with `dv = 0` | Speed 0, stays flat | Report if the existing ease moves it (not a normalized curve) |
 | Spatial (Position) | One speed along the path; `dv` is arc length | Compute arc length from the spatial tangents; verify against AE |
-| Spatial with `y1` or `y2` outside 0..1 | Would need reversing or passing the path end | Expected unsupported (probe records what AE does). Offer Separate Dimensions, never do it automatically |
+| Spatial with `y1` or `y2` outside 0..1 | Would need reversing or passing the path end | Unsupported: AE 27.0 silently turns a negative speed into 0, so reject before writing. Offer Separate Dimensions, never do it automatically |
 | Roving keys | AE derives their time from speed | Refuse segments touching a roving key |
 | Color, mask path, text and custom values | Speed units unverified | Unsupported until calibrated by a probe |
 | Expressions | Output differs from keyframes | Refuse with message |
@@ -34,8 +34,10 @@ Inverse (inspection):
 | Dimensions with different curves | No single curve | Show per dimension |
 | **Bounce** | A single cubic Bezier cannot bounce | See decision below |
 
-## 3. API side effects to confirm (probe or Milestone 4)
-- `setTemporalEaseAtKey` may change both sides of a key to Bezier. Restore the untouched side.
+## 3. API side effects
+- Confirmed: `setTemporalEaseAtKey` changes both sides of a Linear key to Bezier. Restoring the other side kept the written ease.
+
+Still to confirm (Milestone 4):
 - Temporal continuity or auto-Bezier can couple both sides. They must be turned off on written keys, which is a visible, necessary flag change.
 - Spatial tangents and flags must be identical before and after.
 - Layer time stretch, reversed layers and time remap may affect `dt`. Test each.

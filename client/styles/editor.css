@@ -1,0 +1,24 @@
+.editor {
+  flex: 1 0 150px;
+  position: relative;
+  overflow: hidden;
+  background: #161618;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+/* Absolute so the SVG's size never feeds back into the measured container. */
+.editor svg { position: absolute; inset: 0; display: block; }
+.grid { stroke: #29292d; stroke-width: 1; }
+.grid-strong { stroke: #44444b; }
+.unit-box { fill: none; stroke: #44444b; }
+.linear-guide { stroke: #50505a; stroke-dasharray: 3 4; }
+.axis { fill: var(--muted); font-size: 10px; }
+.curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.end-point { fill: var(--text); }
+.handle-line { stroke: #b9b9c0; stroke-width: 1; }
+.handle { cursor: grab; outline: none; touch-action: none; }
+.handle.dragging { cursor: grabbing; }
+.hit-area { fill: transparent; }
+.knob { fill: #161618; stroke: var(--text); stroke-width: 2; }
+.handle:hover .knob, .handle.dragging .knob { fill: var(--accent); }
+.handle:focus-visible .knob { stroke: var(--accent); stroke-width: 3; }

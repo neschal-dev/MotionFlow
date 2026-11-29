@@ -29,7 +29,7 @@ The separation (client / host / core) is sound. Five changes:
 - Unsupported properties are listed with reasons before anything is written. Nothing is skipped silently.
 
 ## Files and responsibilities
-M = milestone that creates the file. Only M1 files exist now.
+M = milestone that creates the file. Files for M1 and M2 exist now.
 
 | File | Responsibility | M |
 |---|---|---|
@@ -45,9 +45,9 @@ M = milestone that creates the file. Only M1 files exist now.
 | `host/main.jsx` | Namespace, module loading, command dispatch | 1 |
 | `host/utils.jsx` | JSON output and structured errors | 1 |
 | `host/system.jsx` | Application and composition info | 1 |
-| `core/bezier.js` | Cubic Bezier evaluation, x-to-t solving, splitting | 2 |
-| `core/curveMath.js` | Sampling, bounds, graph coordinate transforms | 2 |
-| `core/validation.js` | Curve and preset validation | 2 |
+| `core/bezier.js` | Cubic Bezier evaluation and x-to-t solving | 2 |
+| `core/curveMath.js` | Curve bounds, graph coordinate transforms, SVG path | 2 |
+| `core/validation.js` | Curve limits, input parsing, compatibility notes (presets in M5) | 2 |
 | `client/components/CurveEditor.jsx`, `CurveControls.jsx` | SVG graph, handles, numeric inputs | 2 |
 | `client/styles/editor.css`, `components.css` | Editor and control styling | 2 |
 | `host/selection.jsx` | Active comp, selected layers and properties | 3 |
