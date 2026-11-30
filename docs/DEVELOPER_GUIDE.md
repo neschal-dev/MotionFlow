@@ -77,15 +77,33 @@ A curve is `{ x1, y1, x2, y2 }`. `DEFAULT_CURVE` is `{ x1: 0.33, y1: 0, x2: 0.67
     clampHandle({ x: 1.2, y: 0.12345 });   // { x: 1, y: 0.123 }
     nudge(DEFAULT_CURVE, "x1", 0.01);      // x1 becomes 0.34
 
+### core/keyframes.js
+
+| Function | Does |
+|---|---|
+| `analyzeSelection(snapshot)` | Segments, reasons and counts for a whole selection |
+| `analyzeProperty(property, frameDuration)` | The same for one property |
+| `propertyLabel(property)` | Layer name and path as text |
+| `easeLabels(valueType, count)` | Names of the ease entries |
+| `isSpatial(valueType)` | True for motion-path properties |
+
+    easeLabels("ThreeD", 3);          // ["X", "Y", "Z"]
+    easeLabels("ThreeD_SPATIAL", 1);  // ["Path"]
+
+    const result = analyzeSelection(await bridge.call("readSelection"));
+    result.readySegments;                    // number of segments that can be eased
+    result.properties[0].segments[0].reason; // null, or why it is skipped
+
 ### client/
 
 | Part | Does |
 |---|---|
 | `main.jsx` | Creates the bridge and starts React |
-| `App.jsx` | Holds the curve; `useHostInfo` loads composition info |
+| `App.jsx` | Holds the tab and curve; `useHostInfo` loads composition info, `useSelection` reads keyframes |
 | `CurveEditor.jsx` | SVG graph, dragging, keyboard control; `useElementSize` measures the graph |
 | `CurveControls.jsx` | Number fields, readout, Reset |
 | `HostStatus.jsx` | Bottom status bar |
+| `KeyframePanel.jsx` | Keyframes tab |
 
 The editor and the controls receive the same `curve` and `onChange`, so they always agree.
 While dragging, the graph range is frozen so it does not move under the pointer.
@@ -96,7 +114,7 @@ While dragging, the graph range is frozen so it does not move under the pointer.
 |---|---|
 | `createCepBridge(window)` | Real bridge inside After Effects, otherwise one that reports an error |
 | `createBridge(options)` | Bridge logic, testable with a fake `evalScript` |
-| `bridge.call(command, payload)` | Runs a host command, returns its data or throws `BridgeError` |
+| `bridge.call(command, payload, options)` | Runs a host command, returns its data or throws `BridgeError`. `options.timeoutMs` allows slow commands more time |
 | `toScriptLiteral(value)` | Turns a value into safe ExtendScript text |
 
     const info = await bridge.call("getHostInfo");
@@ -110,6 +128,30 @@ While dragging, the graph range is frozen so it does not move under the pointer.
 | `MF.error(code, message)` | An expected error with a code |
 | `MF.toJson(value)` | JSON writer (ExtendScript has none built in here) |
 | `MF.commands.getHostInfo()` | App version and active composition |
+| `MF.commands.readSelection()` | Snapshot of selected properties and keyframes |
+| `MF.readKey(prop, index, spatial)` | Everything about one keyframe |
+| `MF.valueTypeName(type)` | `PropertyValueType` as text |
+| `MF.isReadableType(name)`, `MF.isSpatialType(name)` | Which types are read, and which have motion paths |
+
+Shape of `readSelection` data:
+
+    {
+      composition: { id, name, frameDuration },
+      properties: [{
+        name, layer: { id, index, name, stretch }, path: [{ matchName, name, index }],
+        valueType, hasExpression, dimensionsSeparated, totalKeys, selectedKeys,
+        keys: [{ index, time, value, inType, outType, inEase, outEase,
+                 temporalContinuous, temporalAutoBezier,
+                 // motion-path properties only:
+                 roving, inTangent, outTangent, spatialContinuous, spatialAutoBezier }]
+      }],
+      selectedWithoutKeys
+    }
+
+A property that could not be read has `readError` and may lack the other fields.
+`keys` is empty for unsupported types and for separated leaders.
+
+`tests/unit/fakeAe.js` imitates the After Effects objects the host uses, for unit tests.
 
 ## Add a host command
 
@@ -136,10 +178,10 @@ Change the version in `package.json` (use `npm version X.Y.Z --no-git-tag-versio
 
 ## Git
 
-Work on a branch, check it, then merge into `main`:
+Work on a branch, check it, then merge into `main`. To try a branch:
 
     git fetch
-    git switch milestone-2
+    git switch milestone-3
     npm install
     npm test
     npm run build

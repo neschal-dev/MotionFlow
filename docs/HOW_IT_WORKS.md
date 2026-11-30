@@ -16,7 +16,7 @@
 
 The panel cannot touch After Effects directly. It asks the host, and the host answers with JSON text.
 
-Today there is one command, `getHostInfo`, which only reads.
+There are two commands, `getHostInfo` and `readSelection`. Both only read.
 The curve editor works entirely in the panel.
 
 ## One request, step by step
@@ -26,6 +26,19 @@ The curve editor works entirely in the panel.
 3. The host runs the command and returns `{"ok":true,"data":{...}}`.
 4. On a problem it returns `{"ok":false,"error":{"code":"...","message":"..."}}`.
 5. The panel shows the data or the error. It never shows invented or stale data as current.
+
+## Reading the selection
+
+    Read selection button
+      -> host/selection.jsx finds selected properties and their selected keyframes
+      -> host/keyframes.jsx copies the data of each keyframe
+      -> JSON snapshot goes back to the panel
+      -> core/keyframes.js decides which segments can be eased, and why others cannot
+      -> KeyframePanel shows the result
+
+The host copies facts. The rules live in `core/`, where they can be tested without After Effects.
+Each property in the snapshot records its composition, layer and path, so that Milestone 4 can
+find it again and check that nothing changed before writing.
 
 ## The curve
 

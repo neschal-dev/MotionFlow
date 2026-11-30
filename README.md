@@ -2,7 +2,8 @@
 
 An After Effects extension for creating easing curves, built with CEP and React.
 
-**Current version: 0.2.0.** You can design curves. Applying them to keyframes is not built yet.
+**Current version: 0.3.0.** You can design curves and inspect selected keyframes.
+Applying curves to keyframes is not built yet.
 See [progress](docs/PROGRESS.md).
 
 ## Quick start (Windows)

@@ -29,7 +29,7 @@ The separation (client / host / core) is sound. Five changes:
 - Unsupported properties are listed with reasons before anything is written. Nothing is skipped silently.
 
 ## Files and responsibilities
-M = milestone that creates the file. Files for M1 and M2 exist now.
+M = milestone that creates the file. Files for M1 to M3 exist now.
 
 | File | Responsibility | M |
 |---|---|---|
@@ -50,8 +50,9 @@ M = milestone that creates the file. Files for M1 and M2 exist now.
 | `core/validation.js` | Curve limits, input parsing, compatibility notes (presets in M5) | 2 |
 | `client/components/CurveEditor.jsx`, `CurveControls.jsx` | SVG graph, handles, numeric inputs | 2 |
 | `client/styles/editor.css`, `components.css` | Editor and control styling | 2 |
-| `host/selection.jsx` | Active comp, selected layers and properties | 3 |
+| `host/selection.jsx` | Active comp, selected properties and keyframes | 3 |
 | `host/keyframes.jsx` | Read keyframe snapshots | 3 |
+| `core/keyframes.js` | Segments of a selection and why some cannot be eased | 3 |
 | `client/components/KeyframePanel.jsx` | Selection and inspection results | 3 |
 | `core/arcLength.js` | Spatial path length | 4 |
 | `core/easeConversion.js` | Curve to KeyframeEase and back | 4 |

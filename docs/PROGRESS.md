@@ -5,8 +5,8 @@ Update this file whenever a milestone changes or something is tested.
 | Milestone | Content | Status |
 |---|---|---|
 | 1 | CEP foundation and communication | **Done**, confirmed in After Effects 2026-11-29 |
-| 2 | Curve engine and editor | **Built**, waiting for After Effects test |
-| 3 | Detect and read keyframes | Not started |
+| 2 | Curve engine and editor | **Done**, confirmed in After Effects 2026-11-30 |
+| 3 | Detect and read keyframes | **Built**, waiting for After Effects test |
 | 4 | Apply easing | Not started |
 | 5 | Preset library | Not started |
 | 6 | Quality and polish | Not started |
@@ -34,9 +34,16 @@ Observed behaviour:
 Not yet tested: roving keys, stretched or reversed layers, separated dimensions, movement in Z,
 color, mask paths, temporal continuity, very short segments.
 
+### 2026-11-30: Milestone 2
+After Effects 27.0, panel version 0.2.0. The curve editor behaviour listed in the user guide
+(dragging, arrow keys, number fields, Escape, Reset, limits) works as expected.
+
+### Milestone 3
+Passes unit tests and a browser check with simulated data. **Not yet run in After Effects.**
+
 ## Open decisions
 - Bounce preset (needed before Milestone 5); options in [risks](RISKS.md).
 
 ## Next
-1. Run [the Milestone 2 checklist](../tests/ae/milestone-2.md).
-2. Milestone 3: detect and read selected keyframes.
+1. Run [the Milestone 3 checklist](../tests/ae/milestone-3.md), including `read-selection-test.jsx`.
+2. Milestone 4: apply easing.

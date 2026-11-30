@@ -2,9 +2,10 @@
 
 | Layer | Tool | Covers |
 |---|---|---|
-| Unit | Vitest (`npm test`) | Bridge, host dispatcher with a fake AE, ES3 syntax of host files; later all of `core/` |
+| Unit | Vitest (`npm test`) | Bridge, host commands with a fake AE (`tests/unit/fakeAe.js`), all of `core/`, ES3 syntax of ExtendScript files |
 | API probe | `tests/ae/probe-temporal-ease.jsx` | Whether real AE matches the conversion model and how setters behave |
-| Integration | `.jsx` suites in `tests/ae/` (M3, M4) | Build a temporary comp, apply, compare `valueAtTime` samples and full snapshots, clean up |
+| Integration, reading | `tests/ae/read-selection-test.jsx` (M3) | Build a temporary comp, select keys, compare the host's reply with After Effects, clean up |
+| Integration, applying | `.jsx` suite in `tests/ae/` (M4) | Apply, compare `valueAtTime` samples and full snapshots, clean up |
 | Manual | `tests/ae/milestone-N.md` | Docking, reload, undo, real projects |
 
 ## Milestone 4 acceptance

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- Keyframes tab: lists selected keyframes by property and segment, with interpolation type,
+  speed and influence.
+- Explains why a property or segment cannot be eased.
+- New host command `readSelection`; reading never changes the project.
+- After Effects test script and checklist for reading.
+
 ## 0.2.0
 - Interactive curve editor: draggable handles, keyboard control, number fields, reset.
 - Curve math and validation in `core/`.

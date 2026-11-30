@@ -1,14 +1,15 @@
 # User guide
 
-## What works today (version 0.2.0)
+## What works today (version 0.3.0)
 
 | Feature | Status |
 |---|---|
 | Dockable panel inside After Effects | Works |
 | Shows the active composition and number of selected layers | Works |
 | Design a curve by dragging or typing | Works |
+| List selected keyframes with their interpolation, speed and influence | New, being tested |
+| Show existing easing as a curve in the editor | Not yet (Milestone 4) |
 | Apply a curve to keyframes | Not yet (Milestone 4) |
-| Read the easing of existing keyframes | Not yet (Milestones 3 and 4) |
 | Save presets | Not yet (Milestone 5) |
 
 MotionFlow does not change your project in this version.
@@ -85,6 +86,47 @@ The curve returns to the default when the panel is closed.
 | X1 must be at least 0.001 and X2 at most 0.999 | After Effects has no equivalent for this curve |
 | Overshoot will not work on Position | Motion-path properties cannot go backwards or past the end. Right-click Position > Separate Dimensions, then ease X and Y |
 
+## Reading keyframes
+
+1. In After Effects, select keyframes in the timeline.
+2. In MotionFlow, open the **Keyframes** tab and press **Read selection**.
+
+The list does not follow your selection by itself. Press **Read selection** again after any change.
+Reading never changes the project and adds no undo step.
+
+A **segment** is the motion between two neighbouring keyframes that are both selected.
+Selecting keys 1, 2 and 3 gives two segments: 1 to 2 and 2 to 3.
+
+For each segment you see:
+
+| Shown | Meaning |
+|---|---|
+| Times and frames | Where the segment starts and ends, and its length |
+| Out | The side leaving the first keyframe |
+| In | The side arriving at the second keyframe |
+| Linear, Bezier, Hold | Interpolation type of that side |
+| speed | Change of the value per second at the keyframe |
+| influence | How far the ease reaches, in percent |
+| Value, X, Y, Z | One ease per dimension (for example Scale) |
+| Path | One ease for movement along a motion path (for example Position) |
+
+Speed and influence are listed for Bezier sides only. They are the numbers in
+**Animation > Keyframe Velocity**.
+
+### Skipped items
+
+Yellow text explains why something cannot be eased.
+
+| Message | What to do |
+|---|---|
+| Select at least two neighbouring keyframes | Select the keyframe next to it too |
+| Keyframes are not neighbours | Select the keyframes between them |
+| Has an expression | Disable the expression |
+| Dimensions are separated | Select keyframes on the X, Y or Z property |
+| Uses a roving keyframe | Turn off **Rove Across Time** if you want to ease it |
+| Not supported yet (color, mask path, text and others) | Nothing to do in this version |
+| Could not be read | Report the whole message |
+
 ## Bottom bar
 
 Green dot: connected. It shows the composition, size, frame rate and selected layers.
@@ -99,5 +141,6 @@ Red dot: hover over the message to see the error code.
 | Panel is blank | With the panel open, visit `http://localhost:8088` in Chrome and copy the console errors |
 | "Open this panel inside After Effects" | You opened the page in a normal browser |
 | "After Effects did not respond" | Close any open dialog in After Effects, then press Refresh |
+| "No active composition" although one is open | Click the composition's timeline, then read again |
 | Stopped working after moving the folder | Run `npm run build` and `npm run install:dev` in the new location |
 | Old version still showing | Run `npm run build`, then restart After Effects |

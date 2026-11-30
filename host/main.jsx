@@ -4,7 +4,7 @@
     var MF = { commands: {} };
     $.global.MotionFlow = MF;
 
-    var modules = ["utils.jsx", "system.jsx"];
+    var modules = ["utils.jsx", "system.jsx", "keyframes.jsx", "selection.jsx"];
     var i, file;
     for (i = 0; i < modules.length; i++) {
         file = new File(folder + "/" + modules[i]);

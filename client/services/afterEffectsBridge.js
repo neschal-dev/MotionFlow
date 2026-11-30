@@ -18,13 +18,13 @@ export function toScriptLiteral(value) {
 export function createBridge({ evalScript, extensionPath, timeoutMs = 15000 }) {
   let loading = null;
 
-  function run(script) {
+  function run(script, limit = timeoutMs) {
     return new Promise((resolve, reject) => {
       // A timeout does not cancel work already running in After Effects.
       const timer = setTimeout(() => {
         reject(new BridgeError("TIMEOUT",
           "After Effects did not respond. Close any open dialog, then try again."));
-      }, timeoutMs);
+      }, limit);
       evalScript(script, (result) => {
         clearTimeout(timer);
         resolve(result);
@@ -54,10 +54,11 @@ export function createBridge({ evalScript, extensionPath, timeoutMs = 15000 }) {
   }
 
   return {
-    async call(command, payload = {}) {
+    async call(command, payload = {}, options = {}) {
       await ensureLoaded();
       const raw = await run(
         `$.global.MotionFlow.dispatch(${toScriptLiteral(command)},${toScriptLiteral(payload)})`,
+        options.timeoutMs,
       );
       if (raw === EVAL_ERROR) {
         loading = null;
