@@ -71,6 +71,27 @@ describe("applying a curve", () => {
       expect(ae.context.undo).toEqual({ open: 0, groups: ["MotionFlow: Apply curve"] });
     });
 
+  it("makes both keys of a two key property Bezier on both sides, without changing the motion", async () => {
+    const ae = setup({ keys: [{ time: 0, value: 0 }, { time: 1, value: 90 }] });
+    const before = ae.dump()[0];
+    await ae.apply(SNAPPY);
+    const [first, last] = ae.dump()[0];
+    expect([first.inType, first.outType, last.inType, last.outType]).toEqual([BEZIER, BEZIER, BEZIER, BEZIER]);
+    expect([first.inEase, last.outEase]).toEqual([before[0].inEase, before[1].outEase]);
+    expectCurve(ae.properties[0], SNAPPY, 0, 1);
+  });
+
+  it.each([
+    ["a Hold side after the last key", { outType: HOLD }, [2, 3], [BEZIER, HOLD]],
+    ["a Linear side that leads into another segment", {}, [1, 2], [BEZIER, LINEAR]],
+  ])("keeps %s", async (_name, extra, selected, types) => {
+    const keys = [{ time: 0, value: 0 }, { time: 1, value: 10 }, { time: 2, value: 30, ...extra }];
+    const ae = setup({ keys, selected });
+    await ae.apply(EASE);
+    const key = ae.dump()[0][selected[1] - 1];
+    expect([key.inType, key.outType]).toEqual(types);
+  });
+
   it("eases each dimension from its own change", async () => {
     const ae = setup(scale);
     await ae.apply(SNAPPY);

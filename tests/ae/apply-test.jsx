@@ -193,6 +193,9 @@
                 field = fixed[s];
                 if (a[field] !== undefined && !same(b[field], a[field])) problems.push("key " + a.index + " " + field);
             }
+            // A Linear side with no motion (before the first key, after the last) becomes Bezier.
+            if (i === 0 && wroteOut && a.inType === "linear") wroteIn = true;
+            if (i === before.length - 1 && wroteIn && a.outType === "linear") wroteOut = true;
             if (wroteIn) {
                 if (b.inType !== "bezier") problems.push("key " + a.index + " in not bezier");
             } else if (b.inType !== a.inType || (a.inType === "bezier" && !same(b.inEase, a.inEase))) {

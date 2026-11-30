@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+- First and last keyframes of a property get the hourglass icon: their unused Linear side
+  becomes Bezier. The motion is unchanged.
+
 ## 0.4.0
 - **Apply** writes the curve to selected keyframes in one undo step, checks the result and
   restores the old settings if it differs.

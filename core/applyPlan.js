@@ -40,6 +40,16 @@ function passesLimit(property, from, changes, curve) {
   });
 }
 
+/**
+ * Nothing moves before a property's first keyframe or after its last one. A Linear side there
+ * is made Bezier too, with its own numbers, so the keyframe gets the usual hourglass icon.
+ */
+function tidyOuterSides(change, totalKeys) {
+  const { index, expected } = change;
+  if (index === 1 && expected.inType === "linear") change.inEase = expected.inEase;
+  if (index === totalKeys && expected.outType === "linear") change.outEase = expected.outEase;
+}
+
 function planProperty(property, analysis, curve, plan) {
   const spatial = isSpatial(property.valueType);
   const changed = new Map();
@@ -79,6 +89,7 @@ function planProperty(property, analysis, curve, plan) {
   }
 
   if (changed.size > 0) {
+    for (const change of changed.values()) tidyOuterSides(change, property.totalKeys);
     plan.properties.push({
       label: analysis.label,
       address: addressOf(property),

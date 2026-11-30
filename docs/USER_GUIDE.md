@@ -1,6 +1,6 @@
 # User guide
 
-## What works today (version 0.4.0)
+## What works today (version 0.4.1)
 
 | Feature | Status |
 |---|---|
@@ -105,6 +105,19 @@ One **Edit > Undo** reverts the whole Apply.
 | Temporal continuity and auto Bezier are turned off on written keys | The other side of each key, and all other keys |
 
 Continuity has to be off, because it would also change the side that should stay as it was.
+
+One exception to "the other side": on a property's **first and last keyframe**, a Linear outer
+side also becomes Bezier. Nothing moves there, so the animation is the same.
+
+### Keyframe icons after Apply
+
+| Icon | Meaning | When you see it |
+|---|---|---|
+| Hourglass | Bezier on both sides | Usual result |
+| Arrow shape | One side Bezier, one side Linear | The Linear side leads into a segment you did not select |
+| Other | A Hold or auto Bezier side that was kept | The side outside your selection already had that type |
+
+Do not press F9 (Easy Ease) after Apply: it replaces your curve.
 
 ### Review before applying
 
