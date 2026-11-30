@@ -7,7 +7,7 @@
 | Dockable panel inside After Effects | Works |
 | Shows the active composition and number of selected layers | Works |
 | Design a curve by dragging or typing | Works |
-| List selected keyframes with their interpolation, speed and influence | New, being tested |
+| List selected keyframes with their interpolation, speed and influence | Works |
 | Show existing easing as a curve in the editor | Not yet (Milestone 4) |
 | Apply a curve to keyframes | Not yet (Milestone 4) |
 | Save presets | Not yet (Milestone 5) |
