@@ -1,5 +1,5 @@
 /** Curve limits, input parsing and After Effects compatibility notes. */
-import { progressExtent } from "./curveMath.js";
+import { isMonotonic } from "./curveMath.js";
 
 export const LIMITS = Object.freeze({
   x: Object.freeze({ min: 0, max: 1 }),
@@ -63,11 +63,10 @@ export function compatibilityNotes(curve) {
       message: "After Effects cannot apply this: X1 must be at least 0.001 and X2 at most 0.999.",
     });
   }
-  const { min, max } = progressExtent(curve);
-  if (curve.y1 < 0 || curve.y2 > 1 || min < -1e-9 || max > 1 + 1e-9) {
+  if (!isMonotonic(curve)) {
     notes.push({
       id: "spatial",
-      message: "Overshoot: will not work on Position or other motion-path properties unless dimensions are separated.",
+      message: "Overshoot or reversal: will not work on Position or other motion-path properties unless dimensions are separated.",
     });
   }
   return notes;

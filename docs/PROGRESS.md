@@ -7,7 +7,7 @@ Update this file whenever a milestone changes or something is tested.
 | 1 | CEP foundation and communication | **Done**, confirmed in After Effects 2026-11-29 |
 | 2 | Curve engine and editor | **Done**, confirmed in After Effects 2026-11-30 |
 | 3 | Detect and read keyframes | **Done**, confirmed in After Effects 2026-11-30 |
-| 4 | Apply easing | Not started |
+| 4 | Apply easing and load existing curves | **Built**, waiting for After Effects test |
 | 5 | Preset library | Not started |
 | 6 | Quality and polish | Not started |
 
@@ -47,8 +47,19 @@ expression and color detection; two properties; partial and empty selection; key
 All [panel checks](../tests/ae/milestone-3.md) passed. A selection with 1,799 segments (a
 30 second, 60 fps composition) was read successfully; the time taken was not measured.
 
+### Milestone 4
+Passes unit tests, a dry run of the test script and a browser check, all against our own model of
+After Effects. An independent code review was done and its main findings fixed.
+**Not yet run in After Effects.** Unconfirmed there until the tests pass:
+- Restoring Linear, Hold, continuity and auto-Bezier settings after writing
+- Stretched and reversed layers, roving neighbours, separated dimensions, 3D paths
+- Values of limited properties (Opacity) during overshoot
+- `isInterpolationTypeValid` on Hold-only properties
+- Sending a large plan from the panel
+
 ## Open decisions
 - Bounce preset (needed before Milestone 5); options in [risks](RISKS.md).
 
 ## Next
-1. Milestone 4: apply easing.
+1. Run [the Milestone 4 checklist](../tests/ae/milestone-4.md), including `apply-test.jsx`.
+2. Decide about Bounce, then Milestone 5: presets.

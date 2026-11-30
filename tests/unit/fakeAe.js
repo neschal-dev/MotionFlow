@@ -24,6 +24,7 @@ export function fakeProperty({ name = "Rotation", type = "OneD", keys = [], sele
     propertyType: PropertyType.PROPERTY, propertyValueType: PropertyValueType[type],
     expressionEnabled: false, isSeparationLeader: false, dimensionsSeparated: false,
     numKeys: keys.length, selectedKeys: selected,
+    isInterpolationTypeValid: () => true,
     keyTime: (i) => key(i).time,
     keyValue: (i) => key(i).value,
     keyInInterpolationType: (i) => key(i).inType ?? KeyframeInterpolationType.BEZIER,
@@ -43,6 +44,11 @@ export function fakeProperty({ name = "Rotation", type = "OneD", keys = [], sele
 
 /** Loads the host scripts. activeItem receives the CompItem class. */
 export function loadHost(activeItem) {
+  return createHost(activeItem).MotionFlow;
+}
+
+/** Like loadHost, but returns the whole script realm. */
+export function createHost(activeItem) {
   class CompItem {}
   class File {
     constructor(path) {
@@ -52,7 +58,14 @@ export function loadHost(activeItem) {
     }
   }
   const context = vm.createContext({ CompItem, File, PropertyValueType, KeyframeInterpolationType, PropertyType });
-  context.app = { version: "25.0x1", project: { activeItem: activeItem?.(CompItem) ?? null } };
+  const undo = { open: 0, groups: [] };
+  context.app = {
+    version: "25.0x1",
+    project: { activeItem: activeItem?.(CompItem) ?? null },
+    beginUndoGroup: (name) => { undo.open++; undo.groups.push(name); },
+    endUndoGroup: () => { undo.open--; },
+  };
+  context.undo = undo;
   context.$ = {
     global: context,
     fileName: "host/main.jsx",
@@ -71,5 +84,5 @@ export function loadHost(activeItem) {
       };
     }
   }
-  return context.MotionFlow;
+  return context;
 }

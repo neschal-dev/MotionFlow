@@ -5,10 +5,12 @@
 | Unit | Vitest (`npm test`) | Bridge, host commands with a fake AE (`tests/unit/fakeAe.js`), all of `core/`, ES3 syntax of ExtendScript files |
 | API probe | `tests/ae/probe-temporal-ease.jsx` | Whether real AE matches the conversion model and how setters behave |
 | Integration, reading | `tests/ae/read-selection-test.jsx` (M3) | Build a temporary comp, select keys, compare the host's reply with After Effects, clean up |
-| Integration, applying | `.jsx` suite in `tests/ae/` (M4) | Apply, compare `valueAtTime` samples and full snapshots, clean up |
+| Integration, applying | `tests/ae/apply-test.jsx` (M4) | Apply with the real `core/` and host code, compare `valueAtTime` with independent math and every key with its earlier state, clean up |
 | Manual | `tests/ae/milestone-N.md` | Docking, reload, undo, real projects |
 
 ## Milestone 4 acceptance
+Undo is checked by hand: the script does not press it.
+
 - Sampled values match the curve within 0.1% of the segment's change (or path length).
 - Times, values, spatial data, roving, and unselected keys identical to the snapshot.
 - One Undo restores everything.

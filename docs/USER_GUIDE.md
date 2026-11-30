@@ -1,6 +1,6 @@
 # User guide
 
-## What works today (version 0.3.0)
+## What works today (version 0.4.0)
 
 | Feature | Status |
 |---|---|
@@ -8,11 +8,12 @@
 | Shows the active composition and number of selected layers | Works |
 | Design a curve by dragging or typing | Works |
 | List selected keyframes with their interpolation, speed and influence | Works |
-| Show existing easing as a curve in the editor | Not yet (Milestone 4) |
-| Apply a curve to keyframes | Not yet (Milestone 4) |
+| Apply a curve to selected keyframes | New, being tested |
+| Load the curve of existing keyframes into the editor | New, being tested |
 | Save presets | Not yet (Milestone 5) |
 
-MotionFlow does not change your project in this version.
+MotionFlow changes your project only when you press **Apply**.
+While Apply is being tested, use a spare project.
 
 ## Install (Windows)
 
@@ -86,13 +87,73 @@ The curve returns to the default when the panel is closed.
 | X1 must be at least 0.001 and X2 at most 0.999 | After Effects has no equivalent for this curve |
 | Overshoot will not work on Position | Motion-path properties cannot go backwards or past the end. Right-click Position > Separate Dimensions, then ease X and Y |
 
+## Applying a curve
+
+1. In After Effects, select two or more neighbouring keyframes. You can select several properties.
+2. In MotionFlow, shape the curve on the **Curve** tab.
+3. Press **Apply**.
+
+One **Edit > Undo** reverts the whole Apply.
+
+### What Apply changes
+
+| Changed | Never changed |
+|---|---|
+| Ease leaving the first key of each segment | Keyframe times and values |
+| Ease arriving at the second key | Motion path shape (spatial tangents) |
+| Those two sides become Bezier | Roving settings |
+| Temporal continuity and auto Bezier are turned off on written keys | The other side of each key, and all other keys |
+
+Continuity has to be off, because it would also change the side that should stay as it was.
+
+### Review before applying
+
+If something needs your attention, MotionFlow shows it first and changes nothing yet:
+
+| Shown | Meaning |
+|---|---|
+| These will be left unchanged | Parts of your selection that cannot be eased, with the reason |
+| Check these | The curve goes past a property limit (such as Opacity 100), so the value may stop there |
+| Hold segment will become Bezier | The jump becomes a smooth change |
+
+Press **Apply to N segments** or **Cancel**. Changing the curve also cancels the review.
+
+### Safety
+
+Before writing, MotionFlow checks that the keyframes are unchanged and still selected.
+After writing, it reads every keyframe of those properties again and samples the motion.
+If anything differs from the plan, it puts the old settings back and tells you.
+If it says some keyframes **could not be restored**, choose **Edit > Undo** immediately.
+
+### Curves that cannot be applied
+
+| Case | Why |
+|---|---|
+| X1 below 0.001 or X2 above 0.999 | After Effects has no equivalent |
+| Overshoot or reversal on Position and other motion paths | A path cannot be passed or reversed this way. Separate Dimensions, then apply to X and Y |
+| Roving keyframes | Easing would move them in time |
+| Color, mask path, text and similar | Not supported yet |
+| Properties with only Hold keyframes (such as checkboxes) | They cannot be eased |
+| Properties with an active expression | Disable the expression first |
+
+## Loading the curve of existing keyframes
+
+On the **Keyframes** tab, press **Read selection**, then **Edit curve** on a segment.
+The curve opens in the editor and MotionFlow compares it with After Effects:
+
+- **Matches After Effects**: the curve describes the motion.
+- **Approximate**: it differs by the percentage shown.
+
+If the axes of a property (such as Scale X and Y) are eased differently, choose one.
+No curve exists for Hold segments, roving keys, or values that do not change.
+
 ## Reading keyframes
 
 1. In After Effects, select keyframes in the timeline.
 2. In MotionFlow, open the **Keyframes** tab and press **Read selection**.
 
 The list does not follow your selection by itself. Press **Read selection** again after any change.
-Reading never changes the project and adds no undo step.
+Reading never changes the project and adds no undo step. The list is cleared after an Apply.
 
 A **segment** is the motion between two neighbouring keyframes that are both selected.
 Selecting keys 1, 2 and 3 gives two segments: 1 to 2 and 2 to 3.
@@ -142,5 +203,8 @@ Red dot: hover over the message to see the error code.
 | "Open this panel inside After Effects" | You opened the page in a normal browser |
 | "After Effects did not respond" | Close any open dialog in After Effects, then press Refresh |
 | "No active composition" although one is open | Click the composition's timeline, then read again |
+| "The keyframes or their selection changed" | Do not edit between reading and applying; press the button again |
+| "The motion would not match the curve" | Nothing was changed. Report the whole message and describe the property |
+| "After Effects has not answered yet" | Wait, then check the timeline before applying again |
 | Stopped working after moving the folder | Run `npm run build` and `npm run install:dev` in the new location |
 | Old version still showing | Run `npm run build`, then restart After Effects |

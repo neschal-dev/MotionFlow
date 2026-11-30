@@ -10,6 +10,9 @@ export class BridgeError extends Error {
 
 const EVAL_ERROR = "EvalScript error.";
 
+/** Options for commands that can take long on large selections. */
+export const SLOW_COMMAND = Object.freeze({ timeoutMs: 120000 });
+
 /** JSON is a valid ExtendScript literal once these two separators are escaped. */
 export function toScriptLiteral(value) {
   return JSON.stringify(value).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");

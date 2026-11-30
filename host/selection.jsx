@@ -41,6 +41,10 @@
             result.selectedKeys = indices;
             result.keys = [];
             if (MF.isReadableType(type) && !result.dimensionsSeparated) {
+                // Some properties, such as checkboxes, only allow Hold keyframes.
+                result.bezierAllowed = prop.isInterpolationTypeValid(KeyframeInterpolationType.BEZIER);
+                if (prop.hasMin === true) result.min = prop.minValue;
+                if (prop.hasMax === true) result.max = prop.maxValue;
                 for (i = 0; i < indices.length; i++) {
                     result.keys.push(MF.readKey(prop, indices[i], MF.isSpatialType(type)));
                 }

@@ -40,6 +40,7 @@ function propertyBlocker(property) {
   if (!SUPPORTED.has(property.valueType)) {
     return `${TYPE_NAMES[property.valueType] ?? property.valueType} is not supported yet.`;
   }
+  if (property.bezierAllowed === false) return "Only allows Hold keyframes, so it cannot be eased.";
   if (property.selectedKeys.length < 2) return "Select at least two neighbouring keyframes.";
   return null;
 }
@@ -50,6 +51,7 @@ export function analyzeProperty(property, frameDuration) {
     label: propertyLabel(property),
     valueType: property.valueType ?? "UNKNOWN",
     reason: propertyBlocker(property),
+    source: property,
     segments: [],
     gaps: [],
   };
@@ -80,6 +82,7 @@ export function analyzeSelection(snapshot) {
   const properties = snapshot.properties.map((property) => analyzeProperty(property, frameDuration));
   const segments = properties.flatMap((property) => property.segments);
   return {
+    compositionId: snapshot.composition.id,
     compositionName: snapshot.composition.name,
     properties,
     readySegments: segments.filter((segment) => !segment.reason).length,

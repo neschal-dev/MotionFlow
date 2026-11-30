@@ -70,3 +70,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .side { display: flex; flex-direction: column; margin-top: 4px; }
 .ease { padding-left: 10px; font-size: 11px; }
 .skip-reason { color: var(--warn); }
+button.primary:enabled { background: #2f4f7d; border-color: var(--accent); }
+.apply-bar { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--border); }
+.apply-row { display: flex; align-items: center; gap: 8px; }
+.apply-row button { flex: none; }
+.apply-row .apply-message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.apply-message { color: var(--muted); }
+.tone-ok { color: var(--ok); }
+.tone-warn { color: var(--warn); }
+.tone-error { color: var(--danger); }
+.apply-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.skipped { list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 84px; overflow-y: auto; color: var(--warn); user-select: text; }
+.skipped b { color: var(--text); font-weight: 600; }
+.segment-curve { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; }
+.segment-curve p { width: 100%; }
+.segment-curve button { padding: 1px 8px; }

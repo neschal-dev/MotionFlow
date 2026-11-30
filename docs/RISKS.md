@@ -21,6 +21,8 @@ Inverse (inspection):
 | Case | Consequence | Behaviour |
 |---|---|---|
 | Influence range is 0.1 to 100 | `x1 < 0.001` or `x2 > 0.999` has no equivalent | Reject with message; no silent clamping |
+| Property with a minimum or maximum (Opacity) | Overshoot may stop at the limit | Warn in the review before writing; whether After Effects clamps is reported by the apply test |
+| Property that only allows Hold keys (checkbox, menu) | Cannot be eased | Skip with a reason |
 | Multidimensional, not spatial (Scale) | One ease per dimension | Compute each from its own `dv`; exact under the model |
 | Dimension with `dv = 0` | Speed 0, stays flat | Report if the existing ease moves it (not a normalized curve) |
 | Spatial (Position) | One speed along the path; `dv` is arc length | Compute arc length from the spatial tangents; verify against AE |
@@ -37,7 +39,7 @@ Inverse (inspection):
 ## 3. API side effects
 - Confirmed: `setTemporalEaseAtKey` changes both sides of a Linear key to Bezier. Restoring the other side kept the written ease.
 
-Still to confirm (Milestone 4):
+Handled in code, to be confirmed by `tests/ae/apply-test.jsx` and the Milestone 4 checklist:
 - Temporal continuity or auto-Bezier can couple both sides. They must be turned off on written keys, which is a visible, necessary flag change.
 - Spatial tangents and flags must be identical before and after.
 - Layer time stretch, reversed layers and time remap may affect `dt`. Test each.

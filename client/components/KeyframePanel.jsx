@@ -1,8 +1,9 @@
 import { easeLabels } from "../../core/keyframes.js";
+import { count } from "../../core/text.js";
 import { round } from "../../core/validation.js";
+import SegmentCurve from "./SegmentCurve.jsx";
 
 const TYPES = { linear: "Linear", bezier: "Bezier", hold: "Hold" };
-const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** One side of a segment: interpolation type and, for Bezier, speed and influence. */
 function Side({ title, type, ease, valueType }) {
@@ -19,7 +20,7 @@ function Side({ title, type, ease, valueType }) {
   );
 }
 
-function Segment({ segment, valueType }) {
+function Segment({ segment, property, valueType, onOpen }) {
   const { from, to, frames, reason } = segment;
   return (
     <li className={`segment${reason ? " segment-skipped" : ""}`}>
@@ -32,11 +33,12 @@ function Segment({ segment, valueType }) {
       {reason && <p className="skip-reason">{reason}</p>}
       <Side title="Out" type={from.outType} ease={from.outEase} valueType={valueType} />
       <Side title="In" type={to.inType} ease={to.inEase} valueType={valueType} />
+      <SegmentCurve property={property} segment={segment} onOpen={onOpen} />
     </li>
   );
 }
 
-function Results({ result }) {
+function Results({ result, onOpen }) {
   if (result.properties.length === 0) {
     return (
       <p className="hint">
@@ -60,7 +62,8 @@ function Results({ result }) {
             {property.gaps.map((gap) => <p className="hint" key={gap}>{gap}</p>)}
             <ul>
               {property.segments.map((segment) => (
-                <Segment key={segment.from.index} segment={segment} valueType={property.valueType} />
+                <Segment key={segment.from.index} segment={segment} property={property.source}
+                  valueType={property.valueType} onOpen={(...args) => onOpen(result.compositionId, ...args)} />
               ))}
             </ul>
           </li>
@@ -70,18 +73,18 @@ function Results({ result }) {
   );
 }
 
-export default function KeyframePanel({ selection, onRead }) {
-  const { loading, result, error } = selection;
+export default function KeyframePanel({ selection, onOpen }) {
+  const { loading, result, error, read } = selection;
   return (
     <div className="keyframes">
       <div className="keyframes-toolbar">
         <span className="hint">Shows the selection at the moment you read it.</span>
-        <button type="button" onClick={onRead} disabled={loading}>
+        <button type="button" onClick={read} disabled={loading}>
           {loading ? "Reading…" : "Read selection"}
         </button>
       </div>
       {error && <p className="input-error" role="alert">{error.message}</p>}
-      {result && <Results result={result} />}
+      {result && <Results result={result} onOpen={onOpen} />}
     </div>
   );
 }

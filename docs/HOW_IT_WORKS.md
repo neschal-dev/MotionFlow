@@ -16,8 +16,8 @@
 
 The panel cannot touch After Effects directly. It asks the host, and the host answers with JSON text.
 
-There are two commands, `getHostInfo` and `readSelection`. Both only read.
-The curve editor works entirely in the panel.
+There are four commands. `getHostInfo`, `readSelection` and `sampleValues` only read.
+`applyPlan` is the only one that changes the project. The curve editor works entirely in the panel.
 
 ## One request, step by step
 
@@ -37,8 +37,34 @@ The curve editor works entirely in the panel.
       -> KeyframePanel shows the result
 
 The host copies facts. The rules live in `core/`, where they can be tested without After Effects.
-Each property in the snapshot records its composition, layer and path, so that Milestone 4 can
-find it again and check that nothing changed before writing.
+Each property in the snapshot records its layer and path, so that Apply can find it again and
+check that nothing changed before writing.
+
+## Applying a curve
+
+    Apply button
+      -> readSelection            fresh snapshot
+      -> core/applyPlan.js        ease for every key, expected motion, what is left out
+      -> (review, if needed)
+      -> host/apply.jsx
+           1. check every planned key is unchanged and still selected
+           2. remember all keys of those properties
+           3. begin one undo step and write
+           4. read all keys back and sample the motion
+           5. on any difference: restore, and report
+
+Step 4 compares After Effects' own `valueAtTime` with points calculated from your curve.
+So a case where our model is wrong is detected instead of silently producing different motion.
+It checks five points in each segment, with a tolerance of 0.1% of the change.
+
+Writing one side of a key needs care: After Effects sets both sides at once and makes them
+Bezier. MotionFlow therefore passes the old ease for the other side and then restores its
+interpolation type.
+
+## Loading an existing curve
+
+`core/inspect.js` reverses the formulas below. A Linear side is a handle on the diagonal
+(x = y = 1/6 from its keyframe). The result is then compared with `valueAtTime`.
 
 ## The curve
 
@@ -56,7 +82,7 @@ X1 and X2 stay between 0 and 1 so that time never runs backwards.
 The graph draws the curve as one SVG Bezier path. Stretching a Bezier's control points to screen
 pixels gives exactly the same curve, so nothing is approximated by straight line pieces.
 
-## After Effects easing (used from Milestone 4)
+## After Effects easing
 
 After Effects does not store `x1, y1, x2, y2`. Each side of a keyframe has:
 
@@ -73,5 +99,6 @@ For two keyframes `dt` seconds apart whose values differ by `dv`:
 Example: a rotation from 0 to 360 degrees over 2 seconds (`dv/dt = 180`) with the default curve
 `0.33, 0, 0.67, 1` gives influence 33 and speed 0 on both sides.
 
-This was checked in After Effects 27.0; see [progress](PROGRESS.md). It is **not yet part of the extension**.
-For Position, `dv` is the length of the motion path.
+This was checked in After Effects 27.0; see [progress](PROGRESS.md).
+For dimensions such as Scale, each has its own `dv`. For Position, `dv` is the length of the
+motion path, calculated in `core/arcLength.js`.

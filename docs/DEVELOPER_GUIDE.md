@@ -53,6 +53,7 @@ A curve is `{ x1, y1, x2, y2 }`. `DEFAULT_CURVE` is `{ x1: 0.33, y1: 0, x2: 0.67
 | Function | Does |
 |---|---|
 | `progressExtent(curve)` | Exact lowest and highest progress |
+| `isMonotonic(curve)` | True if progress never goes backwards (needed for motion paths) |
 | `graphRange(curve)` | Vertical range the graph should show |
 | `createViewport(options)` | `toScreen` and `toCurve` converters |
 | `svgPath(curve, viewport)` | SVG path text for the curve |
@@ -94,12 +95,68 @@ A curve is `{ x1, y1, x2, y2 }`. `DEFAULT_CURVE` is `{ x1: 0.33, y1: 0, x2: 0.67
     result.readySegments;                    // number of segments that can be eased
     result.properties[0].segments[0].reason; // null, or why it is skipped
 
+### core/arcLength.js
+
+| Function | Does |
+|---|---|
+| `controlPoints(fromKey, toKey)` | The four points of a motion path segment |
+| `createPath(points)` | `{ length, pointAtDistance(distance) }` |
+
+    createPath([[0, 0], [0, 0], [30, 40], [30, 40]]).length;  // 50
+
+### core/easeConversion.js
+
+| Function | Does |
+|---|---|
+| `valueChanges(from, to, spatial)` | Change for each ease entry (path length if spatial) |
+| `curveToEase(curve, duration, change)` | `{ out, in }`, each `{ speed, influence }` |
+| `easeToCurve(outEase, inEase, duration, change)` | The reverse; `change` must not be 0 |
+| `sampleSegment(from, to, curve, spatial, fractions)` | Expected values and tolerances inside a segment |
+
+    curveToEase(DEFAULT_CURVE, 2, 360);
+    // out: { speed: 0, influence: 33 }, in: { speed: 0, influence: 33 }
+
+### core/applyPlan.js
+
+| Function | Does |
+|---|---|
+| `curveBlocker(curve)` | Why a curve cannot be applied at all, or null |
+| `buildPlan(snapshot, curve)` | What to write, and what is skipped or limited |
+| `addressOf(property)` | How the host finds a property again |
+
+    const plan = buildPlan(await bridge.call("readSelection"), DEFAULT_CURVE);
+    plan.segmentCount;   // segments that will be written
+    plan.skipped;        // [{ label, reason }]
+
+Shape of a plan:
+
+    {
+      compositionId, segmentCount, holdCount, skipped, limited,
+      properties: [{ label, address, spatial, totalKeys,
+        keys: [{ index, expected, inEase, outEase }],  // null side = keep
+        checks: [{ time, value, tolerance }] }]
+    }
+
+### core/inspect.js and core/text.js
+
+| Function | Does |
+|---|---|
+| `inspectSegment(property, segment)` | `{ options, notes, reason }`: curves of an existing segment |
+| `sampleTimes(segment)` | Times to ask After Effects about |
+| `compareWithSamples(property, segment, option, values)` | `{ error, matches }` |
+| `count(n, word, plural)` | `count(2, "segment")` gives `"2 segments"` |
+
 ### client/
 
 | Part | Does |
 |---|---|
 | `main.jsx` | Creates the bridge and starts React |
-| `App.jsx` | Holds the tab and curve; `useHostInfo` loads composition info, `useSelection` reads keyframes |
+| `App.jsx` | Holds the tab and curve; `openSegment` loads an existing curve |
+| `hooks/useHostInfo.js` | Composition info for the bottom bar |
+| `hooks/useSelection.js` | Keyframe reading for the Keyframes tab |
+| `hooks/useApply.js` | Read, plan, review and write |
+| `ApplyBar.jsx` | Apply button, review and result |
+| `SegmentCurve.jsx` | **Edit curve** on a segment |
 | `CurveEditor.jsx` | SVG graph, dragging, keyboard control; `useElementSize` measures the graph |
 | `CurveControls.jsx` | Number fields, readout, Reset |
 | `HostStatus.jsx` | Bottom status bar |
@@ -129,6 +186,9 @@ While dragging, the graph range is frozen so it does not move under the pointer.
 | `MF.toJson(value)` | JSON writer (ExtendScript has none built in here) |
 | `MF.commands.getHostInfo()` | App version and active composition |
 | `MF.commands.readSelection()` | Snapshot of selected properties and keyframes |
+| `MF.commands.applyPlan({ compositionId, properties })` | Checks, writes, verifies; restores on failure |
+| `MF.commands.sampleValues(request)` | Values of a property at given times |
+| `MF.same(actual, expected, tolerance)` | Deep comparison with numeric tolerance |
 | `MF.readKey(prop, index, spatial)` | Everything about one keyframe |
 | `MF.valueTypeName(type)` | `PropertyValueType` as text |
 | `MF.isReadableType(name)`, `MF.isSpatialType(name)` | Which types are read, and which have motion paths |
@@ -140,6 +200,7 @@ Shape of `readSelection` data:
       properties: [{
         name, layer: { id, index, name, stretch }, path: [{ matchName, name, index }],
         valueType, hasExpression, dimensionsSeparated, totalKeys, selectedKeys,
+        bezierAllowed, min, max,   // min and max only when the property has them
         keys: [{ index, time, value, inType, outType, inEase, outEase,
                  temporalContinuous, temporalAutoBezier,
                  // motion-path properties only:
@@ -152,6 +213,9 @@ A property that could not be read has `readError` and may lack the other fields.
 `keys` is empty for unsupported types and for separated leaders.
 
 `tests/unit/fakeAe.js` imitates the After Effects objects the host uses, for unit tests.
+`tests/unit/fakeAnimation.js` adds writable keyframes and `valueAtTime`. It follows our model of
+After Effects, so passing tests do not prove real behaviour.
+`tests/ae/plan-cli.mjs` lets `apply-test.jsx` run the `core/` code from inside After Effects.
 
 ## Add a host command
 
@@ -169,7 +233,8 @@ A property that could not be read has `readError` and may lack the other fields.
 3. In the panel: `const { name } = await bridge.call("getProjectName");`
 4. Add a test in `tests/unit/host.test.js`, then try it in After Effects.
 
-A command that changes the project must wrap its work in one undo group.
+A command that changes the project must check first, wrap its work in one undo group, verify the
+result and restore on failure, as `host/apply.jsx` does.
 
 ## Release a version
 
@@ -181,7 +246,7 @@ Change the version in `package.json` (use `npm version X.Y.Z --no-git-tag-versio
 Work on a branch, check it, then merge into `main`. To try a branch:
 
     git fetch
-    git switch milestone-3
+    git switch milestone-4
     npm install
     npm test
     npm run build

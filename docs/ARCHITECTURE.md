@@ -23,13 +23,13 @@ The separation (client / host / core) is sound. Five changes:
 - Snapshot per property: stable address (comp id, layer id, match-name/index path), value type, expression state, separation state, and per relevant key: index, time, value, interpolation types, in/out ease arrays, temporal continuity and auto-Bezier, roving, spatial tangents and flags.
 - A curve applies to a **segment**: two consecutive keys that are both selected. It writes only the out side of the first key and the in side of the second.
 - The other side of each written key is restored exactly (ease and interpolation type).
-- Before writing, the host compares times, values and ease with the snapshot. Any difference aborts.
-- All writes happen in one `evalScript` call and one undo group. If a write fails, the host restores the snapshot and reports it.
-- After writing, the host reads back and the panel verifies the result.
-- Unsupported properties are listed with reasons before anything is written. Nothing is skipped silently.
+- Before writing, the host compares each planned key with the snapshot and requires it to be selected. Any difference aborts.
+- All writes happen in one `evalScript` call and one undo group.
+- After writing, the host reads back every key of the written properties and samples the motion against values computed in `core/`. Any difference restores the old settings and reports it.
+- Unsupported parts and property limits are shown for confirmation before anything is written. Nothing is skipped silently.
 
 ## Files and responsibilities
-M = milestone that creates the file. Files for M1 to M3 exist now.
+M = milestone that creates the file. Files for M1 to M4 exist now.
 
 | File | Responsibility | M |
 |---|---|---|
@@ -57,7 +57,10 @@ M = milestone that creates the file. Files for M1 to M3 exist now.
 | `core/arcLength.js` | Spatial path length | 4 |
 | `core/easeConversion.js` | Curve to KeyframeEase and back | 4 |
 | `core/applyPlan.js` | Snapshot plus curve gives a write plan | 4 |
-| `host/apply.jsx` | Verify, write, roll back | 4 |
+| `core/inspect.js`, `core/text.js` | Existing easing to curve; wording helper | 4 |
+| `host/apply.jsx` | Check, write, verify, restore; sample values | 4 |
+| `client/hooks/` | Host info, selection and apply state | 4 |
+| `client/components/ApplyBar.jsx`, `SegmentCurve.jsx` | Apply and Edit curve | 4 |
 | `presets/defaults.json`, `schema.json` | Built-ins and versioned schema | 5 |
 | `client/services/presetStore.js` | Atomic file storage, import, export, migration | 5 |
 | `client/components/PresetLibrary.jsx` | Search, categories, rename, delete | 5 |

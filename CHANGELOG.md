@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+- **Apply** writes the curve to selected keyframes in one undo step, checks the result and
+  restores the old settings if it differs.
+- Review step for skipped segments, property limits and Hold segments.
+- **Edit curve** on the Keyframes tab loads existing easing and compares it with After Effects.
+- Motion path length calculation, so Position can be eased.
+- After Effects apply test and checklist.
+
 ## 0.3.0
 - Keyframes tab: lists selected keyframes by property and segment, with interpolation type,
   speed and influence.

@@ -18,6 +18,18 @@ export function progressExtent({ y1, y2 }) {
   return { min: Math.min(...values), max: Math.max(...values) };
 }
 
+/** True when progress never goes backwards. Required for motion paths. */
+export function isMonotonic({ y1, y2 }) {
+  // dy/dt = 3 (a t^2 + b t + c). Its lowest value is at an end or at the vertex.
+  const a = 3 * y1 - 3 * y2 + 1;
+  const b = 2 * (y2 - 2 * y1);
+  const c = y1;
+  const lows = [c, a + b + c];
+  const vertex = a > 0 ? -b / (2 * a) : -1;
+  if (vertex > 0 && vertex < 1) lows.push(c - (b * b) / (4 * a));
+  return Math.min(...lows) >= -1e-9;
+}
+
 /** Vertical range of the graph: keeps the curve and both handles visible. */
 export function graphRange(curve) {
   const extent = progressExtent(curve);
