@@ -193,9 +193,11 @@
                 field = fixed[s];
                 if (a[field] !== undefined && !same(b[field], a[field])) problems.push("key " + a.index + " " + field);
             }
-            // A Linear side with no motion (before the first key, after the last) becomes Bezier.
-            if (i === 0 && wroteOut && a.inType === "linear") wroteIn = true;
-            if (i === before.length - 1 && wroteIn && a.outType === "linear") wroteOut = true;
+            // An eased key's other Linear side becomes Bezier too, except beside a roving key.
+            if (wroteIn || wroteOut) {
+                if (a.inType === "linear" && !(i > 0 && before[i - 1].roving)) wroteIn = true;
+                if (a.outType === "linear" && !(i < before.length - 1 && before[i + 1].roving)) wroteOut = true;
+            }
             if (wroteIn) {
                 if (b.inType !== "bezier") problems.push("key " + a.index + " in not bezier");
             } else if (b.inType !== a.inType || (a.inType === "bezier" && !same(b.inEase, a.inEase))) {
@@ -257,10 +259,44 @@
         }
     }
 
+    // Values across every segment that is not meant to change.
+    function outsideMotion(prop, segments) {
+        var result = [], k, s, i, eased, a, b;
+        for (k = 1; k < prop.numKeys; k++) {
+            eased = false;
+            for (s = 0; s < segments.length; s++) {
+                if (segments[s][0] === k) eased = true;
+            }
+            if (eased) continue;
+            a = prop.keyTime(k);
+            b = prop.keyTime(k + 1);
+            for (i = 1; i < 20; i++) {
+                result.push({ time: a + (b - a) * i / 20, value: prop.valueAtTime(a + (b - a) * i / 20, true) });
+            }
+        }
+        return result;
+    }
+
+    // Largest difference, in the property's own units.
+    function moved(prop, samples) {
+        var worst = 0, i, d, now, was;
+        for (i = 0; i < samples.length; i++) {
+            now = prop.valueAtTime(samples[i].time, true);
+            was = samples[i].value;
+            if (was instanceof Array) {
+                for (d = 0; d < was.length; d++) worst = Math.max(worst, Math.abs(now[d] - was[d]));
+            } else {
+                worst = Math.max(worst, Math.abs(now - was));
+            }
+        }
+        return worst;
+    }
+
     // Applies to the current selection and checks motion and untouched data.
     function applyAndCheck(name, get, curve, segments) {
         var before = dump(get());
         var selection = get().selectedKeys.join();
+        var outside = outsideMotion(get(), segments);
         var reply = send(planFor(curve));
         if (!reply.ok) {
             check(name + ": applied", false, reply.error.message);
@@ -274,6 +310,10 @@
         check(name + ": motion follows the curve", worst <= 0.001, "error " + (worst * 100).toFixed(4) + "%");
         var problems = damage(before, dump(get()), segments);
         check(name + ": nothing else changed", problems === "", problems);
+        if (outside.length) {
+            var shift = moved(get(), outside);
+            check(name + ": motion outside the selection unchanged", shift <= 0.01, "moved " + shift.toFixed(4));
+        }
         check(name + ": same keys selected", get().selectedKeys.join() === selection, get().selectedKeys.join());
         return true;
     }
@@ -337,6 +377,34 @@
             select(get, [2, 3]);
             applyAndCheck("linear and hold neighbours", get, SNAPPY, [[2, 3]]);
         });
+
+        // Selected keys become Bezier on both sides; the motion next to them must not move.
+        var nearby = [["rotation", "ADBE Rotate Z", [0, 120, 300, 90]],
+                      ["position", "ADBE Position", [[100, 100, 0], [400, 150, 0], [450, 700, 0], [900, 600, 0]]]];
+        var n;
+        for (n = 0; n < nearby.length; n++) {
+            (function (shape) {
+                scenario("nearby " + shape[0], function (layer) {
+                    var get = transform(layer, shape[1]), i, size;
+                    addKeys(get, [1, 2, 4, 5], shape[2]);
+                    if (shape[0] === "position") {
+                        straighten(get);
+                        get().setSpatialTangentsAtKey(1, [0, 0, 0], [50, 300, 0]);
+                        get().setSpatialTangentsAtKey(2, [-250, 0, 0], [0, 0, 0]);
+                        get().setSpatialTangentsAtKey(4, [0, -300, 0], [0, 0, 0]);
+                    }
+                    for (i = 1; i <= 4; i++) get().setInterpolationTypeAtKey(i, T.LINEAR, T.LINEAR);
+                    size = get().keyOutTemporalEase(1).length;
+                    var ease = [];
+                    for (i = 0; i < size; i++) ease.push(new KeyframeEase(10, 70));
+                    // Bezier far ends make the neighbouring segments sensitive to any change.
+                    get().setTemporalEaseAtKey(1, ease, ease);
+                    get().setTemporalEaseAtKey(4, ease, ease);
+                    select(get, [2, 3]);
+                    applyAndCheck("nearby " + shape[0], get, SNAPPY, [[2, 3]]);
+                });
+            }(nearby[n]));
+        }
 
         scenario("continuity", function (layer) {
             var get = transform(layer, "ADBE Rotate Z"), i;

@@ -48,9 +48,26 @@
                 for (i = 0; i < indices.length; i++) {
                     result.keys.push(MF.readKey(prop, indices[i], MF.isSpatialType(type)));
                 }
+                result.neighbours = neighbourKeys(prop, indices, MF.isSpatialType(type));
             }
         } catch (e) {
             result.readError = String(e.message || e);
+        }
+        return result;
+    }
+
+    // Unselected keyframes next to selected ones. Apply needs them to leave nearby motion as it is.
+    function neighbourKeys(prop, selected, spatial) {
+        var wanted = {};
+        var result = [];
+        var i, index;
+        for (i = 0; i < selected.length; i++) {
+            wanted[selected[i] - 1] = true;
+            wanted[selected[i] + 1] = true;
+        }
+        for (i = 0; i < selected.length; i++) wanted[selected[i]] = false;
+        for (index = 1; index <= prop.numKeys; index++) {
+            if (wanted[index] === true) result.push(MF.readKey(prop, index, spatial));
         }
         return result;
     }

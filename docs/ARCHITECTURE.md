@@ -22,7 +22,7 @@ The separation (client / host / core) is sound. Five changes:
 ## Apply contract (Milestones 3 and 4)
 - Snapshot per property: stable address (comp id, layer id, match-name/index path), value type, expression state, separation state, and per relevant key: index, time, value, interpolation types, in/out ease arrays, temporal continuity and auto-Bezier, roving, spatial tangents and flags.
 - A curve applies to a **segment**: two consecutive keys that are both selected. It writes only the out side of the first key and the in side of the second.
-- The other side of each written key is restored exactly (ease and interpolation type). Exception: a Linear side before a property's first key or after its last key becomes Bezier with the same numbers; no motion lies there.
+- The other side of each written key keeps its ease and interpolation type, except a Linear side: it is rewritten as the equivalent Bezier (average speed, influence 100/6) so the key shows the hourglass. The host samples that motion before and after and restores on any difference. Beside a roving key it stays Linear.
 - Before writing, the host compares each planned key with the snapshot and requires it to be selected. Any difference aborts.
 - All writes happen in one `evalScript` call and one undo group.
 - After writing, the host reads back every key of the written properties and samples the motion against values computed in `core/`. Any difference restores the old settings and reports it.

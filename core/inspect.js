@@ -1,5 +1,7 @@
 /** Turns the easing of an existing segment back into a curve, when that is possible. */
-import { SAMPLE_FRACTIONS, TOLERANCE, easeToCurve, sampleSegment, valueChanges } from "./easeConversion.js";
+import {
+  LINEAR_INFLUENCE, SAMPLE_FRACTIONS, TOLERANCE, easeToCurve, sampleSegment, valueChanges,
+} from "./easeConversion.js";
 import { easeLabels, isSpatial } from "./keyframes.js";
 import { KEYS, curveErrors, round } from "./validation.js";
 
@@ -24,7 +26,8 @@ export function inspectSegment(property, { from, to, reason }) {
 
   changes.forEach((change, i) => {
     // A linear side puts its handle on the diagonal: average speed, one sixth of the way.
-    const side = (type, ease) => (type === "linear" ? { speed: change / duration, influence: 100 / 6 } : ease);
+    const side = (type, ease) =>
+      (type === "linear" ? { speed: change / duration, influence: LINEAR_INFLUENCE } : ease);
     const outEase = side(from.outType, from.outEase[i]);
     const inEase = side(to.inType, to.inEase[i]);
     if (Math.abs(change) < NO_CHANGE) {

@@ -59,8 +59,11 @@ It checks five points in each segment, with a tolerance of 0.1% of the change.
 
 Writing one side of a key needs care: After Effects sets both sides at once and makes them
 Bezier. MotionFlow therefore passes the old ease for the other side and then restores its
-interpolation type. A Linear side before the first key or after the last one is left Bezier
-instead, because no motion lies there and the keyframe then shows the usual hourglass.
+interpolation type.
+
+A Linear side is the exception: so that eased keys show the usual hourglass, it is written as the
+Bezier that draws the same thing (average speed, influence 100/6). To do this the host also reads
+the unselected neighbouring keys. It samples that motion before writing and compares afterwards.
 
 ## Loading an existing curve
 

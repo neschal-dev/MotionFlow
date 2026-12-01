@@ -209,9 +209,33 @@
         return false;
     }
 
+    // The motion that must stay the same, as it is before writing.
+    function sampleKept(prop, item) {
+        var result = [];
+        var i;
+        for (i = 0; i < item.keep.length; i++) {
+            result.push({
+                time: item.keep[i].time,
+                tolerance: item.keep[i].tolerance,
+                value: prop.valueAtTime(item.keep[i].time, true)
+            });
+        }
+        return result;
+    }
+
+    function checkMotion(prop, item, checks, problem) {
+        var i;
+        for (i = 0; i < checks.length; i++) {
+            if (!isClose(prop.valueAtTime(checks[i].time, true), checks[i], item.spatial, prop)) {
+                throw new Error(problem + " at " + (Math.round(checks[i].time * 1000) / 1000) +
+                    " s on " + item.label);
+            }
+        }
+    }
+
     // Reads the result back: the keys, and the motion between them.
-    function verify(prop, item, originals) {
-        var i, change, check;
+    function verify(prop, item, originals, kept) {
+        var i, change;
         if (prop.numKeys !== item.totalKeys) throw new Error("The number of keyframes changed on " + item.label);
         for (i = 1; i <= prop.numKeys; i++) {
             if (!isPlanned(item, i) &&
@@ -225,13 +249,8 @@
                 throw new Error("After Effects did not store keyframe " + change.index + " as planned on " + item.label);
             }
         }
-        for (i = 0; i < item.checks.length; i++) {
-            check = item.checks[i];
-            if (!isClose(prop.valueAtTime(check.time, true), check, item.spatial, prop)) {
-                throw new Error("The motion would not match the curve at " +
-                    (Math.round(check.time * 1000) / 1000) + " s on " + item.label);
-            }
-        }
+        checkMotion(prop, item, item.checks, "The motion would not match the curve");
+        checkMotion(prop, item, kept, "Motion outside your selection would change");
     }
 
     function restoreKey(prop, item, change) {
@@ -272,6 +291,7 @@
         var items = plan.properties;
         var touched = [];
         var originals = [];
+        var kept = [];
         var i, k, prop;
 
         // 1. Check everything, and remember every key, before changing anything.
@@ -280,6 +300,7 @@
             checkUnchanged(prop, items[i]);
             checkSelected(prop, items[i]);
             originals.push(readAll(prop, items[i]));
+            kept.push(sampleKept(prop, items[i]));
         }
 
         // 2. Write and verify inside one undo step.
@@ -293,7 +314,7 @@
                 }
             }
             for (i = 0; i < items.length; i++) {
-                verify(findProperty(comp, items[i].address), items[i], originals[i]);
+                verify(findProperty(comp, items[i].address), items[i], originals[i], kept[i]);
             }
         } catch (e) {
             var restored = restoreAll(comp, items, originals, touched);

@@ -81,15 +81,65 @@ describe("applying a curve", () => {
     expectCurve(ae.properties[0], SNAPPY, 0, 1);
   });
 
-  it.each([
-    ["a Hold side after the last key", { outType: HOLD }, [2, 3], [BEZIER, HOLD]],
-    ["a Linear side that leads into another segment", {}, [1, 2], [BEZIER, LINEAR]],
-  ])("keeps %s", async (_name, extra, selected, types) => {
-    const keys = [{ time: 0, value: 0 }, { time: 1, value: 10 }, { time: 2, value: 30, ...extra }];
-    const ae = setup({ keys, selected });
+  it("keeps a Hold side after the last key", async () => {
+    const keys = [{ time: 0, value: 0 }, { time: 1, value: 10 }, { time: 2, value: 30, outType: HOLD }];
+    const ae = setup({ keys, selected: [2, 3] });
     await ae.apply(EASE);
-    const key = ae.dump()[0][selected[1] - 1];
-    expect([key.inType, key.outType]).toEqual(types);
+    expect(ae.dump()[0][2].outType).toBe(HOLD);
+  });
+
+  /** Values across the segments before and after keys 2 and 3 of a four key property. */
+  const outside = (property) => [0, 2].flatMap((s) => [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => {
+    const a = property.keys[s], b = property.keys[s + 1];
+    return [property.valueAtTime(a.time + (b.time - a.time) * f)].flat();
+  }));
+  const bezierEnds = (keys, size) => {
+    const ease = (speed) => Array.from({ length: size }, () => ({ speed, influence: 60 }));
+    Object.assign(keys[0], { outType: BEZIER, outEase: ease(3) });
+    Object.assign(keys[3], { inType: BEZIER, inEase: ease(7) });
+    return keys;
+  };
+  const numbers = () => [0, 40, 100, 20].map((value, i) => ({ time: i, value }));
+  // Curved paths around a straight middle segment, so its progress can be read from Y.
+  const points = () => [[0, 0, 0], [300, 0, 0], [300, 300, 0], [600, 300, 0]].map((value, i) => ({
+    time: i, value,
+    outTangent: i === 1 ? [0, 0, 0] : [80, -90, 0],
+    inTangent: i === 2 ? [0, 0, 0] : [-70, 40, 0],
+  }));
+
+  it.each([
+    ["linear keys", { keys: numbers() }],
+    ["Bezier far ends", { keys: bezierEnds(numbers(), 1) }],
+    ["a motion path", { name: "Position", type: "ThreeD_SPATIAL", keys: bezierEnds(points(), 1) }],
+  ])("makes selected keys Bezier on both sides without changing nearby motion: %s", async (_name, definition) => {
+    const ae = setup({ ...definition, selected: [2, 3] });
+    const before = outside(ae.properties[0]);
+    const unselected = [ae.dump()[0][0], ae.dump()[0][3]];
+    await ae.apply(SNAPPY);
+    const after = ae.dump()[0];
+    expect([1, 2].map((i) => [after[i].inType, after[i].outType])).toEqual([[BEZIER, BEZIER], [BEZIER, BEZIER]]);
+    expect([after[0], after[3]]).toEqual(unselected);
+    outside(ae.properties[0]).flat().forEach((value, i) => expect(value).toBeCloseTo(before.flat()[i], 2));
+    expectCurve(ae.properties[0], SNAPPY, 1, 2, definition.type ? (v) => v[1] : undefined);
+  });
+
+  it("leaves a side beside a roving key Linear", async () => {
+    const keys = points().map((k, i) => ({ ...k, roving: i === 1 }));
+    const ae = setup({ name: "Position", type: "ThreeD_SPATIAL", keys, selected: [3, 4] });
+    await ae.apply(EASE);
+    expect(ae.dump()[0][2].inType).toBe(LINEAR);
+  });
+
+  it("restores everything if nearby motion would change", async () => {
+    const ae = setup({ keys: numbers(), selected: [2, 3] });
+    const property = ae.properties[0];
+    const free = property.valueAtTime;
+    property.valueAtTime = (t) => free(t) + (t < 1 && property.keys[1].inType === BEZIER ? 5 : 0);
+    const before = ae.dump();
+    await expect(ae.apply(EASE)).rejects.toMatchObject({
+      code: "APPLY_FAILED", message: expect.stringContaining("outside your selection"),
+    });
+    expect(ae.dump()[0].map((k) => [k.inType, k.outType])).toEqual(before[0].map((k) => [k.inType, k.outType]));
   });
 
   it("eases each dimension from its own change", async () => {

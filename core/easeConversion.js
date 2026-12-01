@@ -49,6 +49,18 @@ export function easeToCurve(outEase, inEase, duration, change) {
   };
 }
 
+/** A Linear side's influence in percent: its handle reaches one sixth of the way. */
+export const LINEAR_INFLUENCE = 100 / 6;
+
+/** Bezier ease that draws what a Linear side draws: a handle on the straight line. */
+export function linearEase(from, to, spatial) {
+  const duration = to.time - from.time;
+  return valueChanges(from, to, spatial).map((change) => ({
+    speed: noNegativeZero(change / duration),
+    influence: LINEAR_INFLUENCE,
+  }));
+}
+
 /**
  * Where After Effects should be at points inside a segment.
  * `tolerance` is one distance for a motion path, otherwise one number per dimension.

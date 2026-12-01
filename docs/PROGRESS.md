@@ -56,6 +56,7 @@ After Effects. An independent code review was done and its main findings fixed.
 - Values of limited properties (Opacity) during overshoot
 - `isInterpolationTypeValid` on Hold-only properties
 - Sending a large plan from the panel
+- A Linear side rewritten as Bezier draws the same motion
 
 ## Open decisions
 - Bounce preset (needed before Milestone 5); options in [risks](RISKS.md).

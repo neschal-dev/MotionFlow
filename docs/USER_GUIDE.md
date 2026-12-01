@@ -1,6 +1,6 @@
 # User guide
 
-## What works today (version 0.4.1)
+## What works today (version 0.4.2)
 
 | Feature | Status |
 |---|---|
@@ -101,21 +101,24 @@ One **Edit > Undo** reverts the whole Apply.
 |---|---|
 | Ease leaving the first key of each segment | Keyframe times and values |
 | Ease arriving at the second key | Motion path shape (spatial tangents) |
-| Those two sides become Bezier | Roving settings |
-| Temporal continuity and auto Bezier are turned off on written keys | The other side of each key, and all other keys |
+| Eased keys become Bezier on both sides | Roving settings |
+| Temporal continuity and auto Bezier are turned off on eased keys | Motion outside your selection, and all other keys |
 
 Continuity has to be off, because it would also change the side that should stay as it was.
 
-One exception to "the other side": on a property's **first and last keyframe**, a Linear outer
-side also becomes Bezier. Nothing moves there, so the animation is the same.
-
 ### Keyframe icons after Apply
 
-| Icon | Meaning | When you see it |
-|---|---|---|
-| Hourglass | Bezier on both sides | Usual result |
-| Arrow shape | One side Bezier, one side Linear | The Linear side leads into a segment you did not select |
-| Other | A Hold or auto Bezier side that was kept | The side outside your selection already had that type |
+Every keyframe you ease shows the **hourglass** by default, however many you select.
+
+If an eased key also has a Linear side leading to a segment you did not select, MotionFlow
+rewrites that side as a Bezier that draws the same motion. It then checks that the motion there
+has not changed.
+
+| Exception | Icon |
+|---|---|
+| The other side is Hold or auto Bezier | That side keeps its type |
+| The other side is Linear and next to a roving keyframe | Arrow shape: the side stays Linear |
+| A selected key whose segments were all skipped | Unchanged |
 
 Do not press F9 (Easy Ease) after Apply: it replaces your curve.
 

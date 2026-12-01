@@ -111,6 +111,7 @@ A curve is `{ x1, y1, x2, y2 }`. `DEFAULT_CURVE` is `{ x1: 0.33, y1: 0, x2: 0.67
 | `valueChanges(from, to, spatial)` | Change for each ease entry (path length if spatial) |
 | `curveToEase(curve, duration, change)` | `{ out, in }`, each `{ speed, influence }` |
 | `easeToCurve(outEase, inEase, duration, change)` | The reverse; `change` must not be 0 |
+| `linearEase(from, to, spatial)` | Bezier ease that draws the same as Linear sides |
 | `sampleSegment(from, to, curve, spatial, fractions)` | Expected values and tolerances inside a segment |
 
     curveToEase(DEFAULT_CURVE, 2, 360);
@@ -134,7 +135,8 @@ Shape of a plan:
       compositionId, segmentCount, holdCount, skipped, limited,
       properties: [{ label, address, spatial, totalKeys,
         keys: [{ index, expected, inEase, outEase }],  // null side = keep
-        checks: [{ time, value, tolerance }] }]
+        checks: [{ time, value, tolerance }],
+        keep: [{ time, tolerance }] }]                // motion that must not change
     }
 
 ### core/inspect.js and core/text.js
@@ -201,6 +203,7 @@ Shape of `readSelection` data:
         name, layer: { id, index, name, stretch }, path: [{ matchName, name, index }],
         valueType, hasExpression, dimensionsSeparated, totalKeys, selectedKeys,
         bezierAllowed, min, max,   // min and max only when the property has them
+        neighbours: [],            // unselected keys next to selected ones
         keys: [{ index, time, value, inType, outType, inEase, outEase,
                  temporalContinuous, temporalAutoBezier,
                  // motion-path properties only:

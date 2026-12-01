@@ -2,7 +2,7 @@
  * Decides exactly what Apply will write. Nothing here touches After Effects:
  * host/apply.jsx checks the plan against the project and carries it out.
  */
-import { curveToEase, sampleSegment, valueChanges } from "./easeConversion.js";
+import { curveToEase, linearEase, sampleSegment, valueChanges } from "./easeConversion.js";
 import { isMonotonic, progressExtent } from "./curveMath.js";
 import { analyzeProperty, isSpatial } from "./keyframes.js";
 import { curveErrors } from "./validation.js";
@@ -24,6 +24,9 @@ export const addressOf = (property) => ({
   path: property.path,
 });
 
+/** Only used to get sample times and tolerances for motion that must not change. */
+const STRAIGHT = Object.freeze({ x1: 0.25, y1: 0.25, x2: 0.75, y2: 0.75 });
+
 const PATH_REASON =
   "This curve overshoots or reverses, which a motion path cannot do. Separate the dimensions to apply it.";
 
@@ -41,13 +44,35 @@ function passesLimit(property, from, changes, curve) {
 }
 
 /**
- * Nothing moves before a property's first keyframe or after its last one. A Linear side there
- * is made Bezier too, with its own numbers, so the keyframe gets the usual hourglass icon.
+ * Gives every written keyframe the usual hourglass icon: a Linear side outside the selected
+ * segments becomes Bezier without changing any motion. Returns the times at which the host
+ * must find the same values before and after.
  */
-function tidyOuterSides(change, totalKeys) {
-  const { index, expected } = change;
-  if (index === 1 && expected.inType === "linear") change.inEase = expected.inEase;
-  if (index === totalKeys && expected.outType === "linear") change.outEase = expected.outEase;
+function makeOuterSidesBezier(property, changed, spatial) {
+  const known = new Map([...property.keys, ...(property.neighbours ?? [])].map((key) => [key.index, key]));
+  const keep = [];
+  for (const change of changed.values()) {
+    const { index, expected } = change;
+    for (const [side, step] of [["in", -1], ["out", 1]]) {
+      const ease = `${side}Ease`;
+      if (change[ease] || expected[`${side}Type`] !== "linear") continue;
+      // Nothing moves before the first keyframe or after the last one.
+      if (index + step < 1 || index + step > property.totalKeys) {
+        change[ease] = expected[ease];
+        continue;
+      }
+      const other = known.get(index + step);
+      // Easing beside a roving keyframe could move it in time, so that side stays Linear.
+      if (!other || other.roving) continue;
+      const [from, to] = step < 0 ? [other, expected] : [expected, other];
+      const straight = linearEase(from, to, spatial);
+      if (straight.length !== expected[ease].length) continue;
+      change[ease] = straight;
+      const samples = sampleSegment(from, to, STRAIGHT, spatial);
+      keep.push(...samples.map(({ time, tolerance }) => ({ time, tolerance })));
+    }
+  }
+  return keep;
 }
 
 function planProperty(property, analysis, curve, plan) {
@@ -89,7 +114,7 @@ function planProperty(property, analysis, curve, plan) {
   }
 
   if (changed.size > 0) {
-    for (const change of changed.values()) tidyOuterSides(change, property.totalKeys);
+    const keep = makeOuterSidesBezier(property, changed, spatial);
     plan.properties.push({
       label: analysis.label,
       address: addressOf(property),
@@ -97,6 +122,7 @@ function planProperty(property, analysis, curve, plan) {
       totalKeys: property.totalKeys,
       keys: [...changed.values()],
       checks,
+      keep,
     });
   }
 }

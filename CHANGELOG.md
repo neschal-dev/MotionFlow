@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+- Every eased keyframe shows the hourglass by default, however many are selected. A Linear side
+  that leads to unselected motion is rewritten as an equivalent Bezier, and that motion is
+  checked to be unchanged.
+
 ## 0.4.1
 - First and last keyframes of a property get the hourglass icon: their unused Linear side
   becomes Bezier. The motion is unchanged.

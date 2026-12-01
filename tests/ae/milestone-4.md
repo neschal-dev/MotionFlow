@@ -2,7 +2,7 @@
 
 **This version changes keyframes. Test in a new, spare project, not in real work.**
 
-Restart After Effects after updating and check that MotionFlow is version 0.4.1
+Restart After Effects after updating and check that MotionFlow is version 0.4.2
 (the number is hidden when the panel is very narrow).
 
 ## 1. Automatic test
@@ -35,4 +35,4 @@ Command windows may flash while it runs.
 | 15 | Keys on a property with an active expression | Listed as unchanged |
 | 16 | After any Apply | The same keyframes are still selected |
 | 17 | New property with 2 keys, Apply | Both show the hourglass icon |
-| 18 | 3 keys, select only 1 and 2, Apply | Key 1 hourglass; key 2 arrow shape |
+| 18 | 3 linear keys, select only 1 and 2, Apply | Both show the hourglass; motion from key 2 to key 3 is as before |
