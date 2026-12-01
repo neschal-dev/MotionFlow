@@ -2,19 +2,28 @@
 
 **This version changes keyframes. Test in a new, spare project, not in real work.**
 
-Restart After Effects after updating and check that MotionFlow is version 0.4.2
+Restart After Effects after updating and check that MotionFlow is version 0.4.3
 (the number is hidden when the panel is very narrow).
 
-## 1. Automatic test
-1. Turn on **Edit > Preferences > Scripting & Expressions >
-   Allow Scripts to Write Files and Access Network**.
-2. **File > Scripts > Run Script File** > `tests/ae/apply-test.jsx`.
-3. Expected: `ALL PASSED`. Copy the whole report, including the `INFO` lines.
+> **The first test script (`apply-test.jsx`, up to 0.4.2) crashed or froze After Effects** and
+> opened many command windows. It has been removed. The cause is not known yet.
 
-It builds a temporary composition and removes it. It needs Node.js and takes a little while.
-Command windows may flash while it runs.
+## 1. Step test
+1. Save your work. Choose **File > New > New Project**.
+2. Turn on **Edit > Preferences > Scripting & Expressions >
+   Allow Scripts to Write Files and Access Network**.
+3. **File > Scripts > Run Script File** > `tests/ae/apply-steps-test.jsx`.
+4. Answer **Yes** to continue to each larger step (10, 50, 100, 250, 500 keyframes).
+
+Send back `motionflow-apply-log.txt` from the Desktop, **also if After Effects crashes or
+freezes**: the last line shows where. Send it before running the test again, which replaces it.
+
+It opens no command windows and does not need Node.js. It tests applying to Linear Rotation
+keys with one curve, and restoring them after a forced failure.
 
 ## 2. Panel checks
+Start these only after the step test passes. A success message after Apply also means the host
+compared the motion in After Effects with the curve.
 
 | # | Do | Expected |
 |---|---|---|
@@ -36,3 +45,6 @@ Command windows may flash while it runs.
 | 16 | After any Apply | The same keyframes are still selected |
 | 17 | New property with 2 keys, Apply | Both show the hourglass icon |
 | 18 | 3 linear keys, select only 1 and 2, Apply | Both show the hourglass; motion from key 2 to key 3 is as before |
+| 19 | Layer with **Time Stretch** 200%, apply to 2 keys | Succeeds |
+| 20 | Position with **Separate Dimensions**, apply to X Position keys with Y1 = 1.56 | Succeeds |
+| 21 | Position with a roving key, select all keys, Apply | Segments beside the roving key are listed as unchanged |

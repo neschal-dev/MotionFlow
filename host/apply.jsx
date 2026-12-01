@@ -297,34 +297,44 @@
         // 1. Check everything, and remember every key, before changing anything.
         for (i = 0; i < items.length; i++) {
             prop = findProperty(comp, items[i].address);
+            MF.trace("apply: check keys are unchanged");
             checkUnchanged(prop, items[i]);
+            MF.trace("apply: check keys are selected");
             checkSelected(prop, items[i]);
+            MF.trace("apply: remember all keys");
             originals.push(readAll(prop, items[i]));
+            MF.trace("apply: sample motion to keep");
             kept.push(sampleKept(prop, items[i]));
         }
 
         // 2. Write and verify inside one undo step.
+        MF.trace("apply: begin undo step");
         app.beginUndoGroup("MotionFlow: Apply curve");
         try {
             for (i = 0; i < items.length; i++) {
                 prop = findProperty(comp, items[i].address);
                 for (k = 0; k < items[i].keys.length; k++) {
                     touched.push({ item: items[i], change: items[i].keys[k] });
+                    MF.trace("apply: write key " + items[i].keys[k].index);
                     writeKey(prop, items[i].keys[k]);
                 }
             }
             for (i = 0; i < items.length; i++) {
+                MF.trace("apply: verify the result");
                 verify(findProperty(comp, items[i].address), items[i], originals[i], kept[i]);
             }
         } catch (e) {
+            MF.trace("apply: failed, restoring (" + String(e.message || e) + ")");
             var restored = restoreAll(comp, items, originals, touched);
             throw MF.error(restored ? "APPLY_FAILED" : "RESTORE_FAILED",
                 String(e.message || e).replace(/\.$/, "") + (restored ?
                     ". Nothing was changed." :
                     ". Some keyframes could not be restored: choose Edit > Undo now."));
         } finally {
+            MF.trace("apply: end undo step");
             app.endUndoGroup();
         }
+        MF.trace("apply: finished");
         return { properties: items.length, keys: touched.length };
     };
 

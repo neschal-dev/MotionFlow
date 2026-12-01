@@ -39,11 +39,14 @@ Inverse (inspection):
 ## 3. API side effects
 - Confirmed: `setTemporalEaseAtKey` changes both sides of a Linear key to Bezier. Restoring the other side kept the written ease.
 
-Handled in code, to be confirmed by `tests/ae/apply-test.jsx` and the Milestone 4 checklist:
+Handled in code, to be confirmed by `tests/ae/apply-steps-test.jsx` and the Milestone 4 checklist:
 - Temporal continuity or auto-Bezier can couple both sides. They must be turned off on written keys, which is a visible, necessary flag change.
 - Spatial tangents and flags must be identical before and after.
 - Layer time stretch, reversed layers and time remap may affect `dt`. Test each.
 - AE's arc-length precision on strongly curved paths.
+
+**Open: crash.** After Effects crashed or froze during the first apply test, at or after its
+500-key scenario. Cause unknown; see [progress](PROGRESS.md).
 
 ## 4. Product risks
 - **CEP end of life:** Adobe plans to disable CEP by default in December 2028 and begin removing it from new After Effects versions in December 2029. `core/` and most React code can move to UXP; `host/` and the bridge cannot.

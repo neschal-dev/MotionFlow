@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+- Removed `apply-test.jsx`: it crashed or froze After Effects and opened many command windows.
+  The cause is not known yet.
+- New `apply-steps-test.jsx`: increasing key counts, asks before each, logs every step to the
+  Desktop and starts no other programs.
+- The host can report progress during Apply (used only by that test).
+
 ## 0.4.2
 - Every eased keyframe shows the hourglass by default, however many are selected. A Linear side
   that leads to unselected motion is rewritten as an equivalent Bezier, and that motion is

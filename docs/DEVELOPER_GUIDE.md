@@ -218,7 +218,9 @@ A property that could not be read has `readError` and may lack the other fields.
 `tests/unit/fakeAe.js` imitates the After Effects objects the host uses, for unit tests.
 `tests/unit/fakeAnimation.js` adds writable keyframes and `valueAtTime`. It follows our model of
 After Effects, so passing tests do not prove real behaviour.
-`tests/ae/plan-cli.mjs` lets `apply-test.jsx` run the `core/` code from inside After Effects.
+`tests/ae/apply-steps-test.jsx` builds its plan in ExtendScript, so it needs no Node.js; a unit
+test checks that it equals the plan from `core/`. It sets `MF.trace` to log the progress of
+`applyPlan` (by default `MF.trace` does nothing).
 
 ## Add a host command
 

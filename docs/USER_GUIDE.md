@@ -1,6 +1,6 @@
 # User guide
 
-## What works today (version 0.4.2)
+## What works today (version 0.4.3)
 
 | Feature | Status |
 |---|---|

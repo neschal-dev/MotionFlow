@@ -1,7 +1,7 @@
 /**
  * A stand-in for After Effects keyframe animation, evaluated inside the same vm realm as the
  * host scripts. It follows the ease model confirmed by tests/ae/probe-temporal-ease.jsx.
- * It cannot prove how After Effects behaves; tests/ae/apply-test.jsx does that.
+ * It cannot prove how After Effects behaves; the After Effects tests in tests/ae do that.
  */
 export function install(scope) {
   const LINEAR = 11, BEZIER = 12, HOLD = 13;

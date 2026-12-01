@@ -2,6 +2,9 @@
 (function () {
     var MF = $.global.MotionFlow;
 
+    // Progress notes before slow or risky steps. Does nothing unless a test replaces it.
+    MF.trace = function () {};
+
     // Errors raised on purpose carry a code the panel can act on.
     MF.error = function (code, message) {
         return { code: code, message: message };

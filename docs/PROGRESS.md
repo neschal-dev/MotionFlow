@@ -50,7 +50,7 @@ All [panel checks](../tests/ae/milestone-3.md) passed. A selection with 1,799 se
 ### Milestone 4
 Passes unit tests, a dry run of the test script and a browser check, all against our own model of
 After Effects. An independent code review was done and its main findings fixed.
-**Not yet run in After Effects.** Unconfirmed there until the tests pass:
+**Not yet passed in After Effects.** Unconfirmed there until the tests pass:
 - Restoring Linear, Hold, continuity and auto-Bezier settings after writing
 - Stretched and reversed layers, roving neighbours, separated dimensions, 3D paths
 - Values of limited properties (Opacity) during overshoot
@@ -58,9 +58,20 @@ After Effects. An independent code review was done and its main findings fixed.
 - Sending a large plan from the panel
 - A Linear side rewritten as Bezier draws the same motion
 
+### 2026-12-01: apply test crashed After Effects (27.0x78)
+Running `apply-test.jsx` opened command windows for several minutes (one for each time it called
+Node.js), then After Effects crashed or froze, with no crash message. The request file left in
+the temp folder was for the last scenario (500 Rotation keys), so the script got that far.
+Whether applying, loading the large reply, or something else caused it is **not known**.
+Apply must be treated as unsafe for real work until the step test passes.
+
+The script had only been run against our own model of After Effects, which cannot show crashes.
+It was replaced by `apply-steps-test.jsx`.
+
 ## Open decisions
 - Bounce preset (needed before Milestone 5); options in [risks](RISKS.md).
 
 ## Next
-1. Run [the Milestone 4 checklist](../tests/ae/milestone-4.md), including `apply-test.jsx`.
-2. Decide about Bounce, then Milestone 5: presets.
+1. Run `apply-steps-test.jsx` and use its log to find the cause of the crash.
+2. Then the [Milestone 4 panel checks](../tests/ae/milestone-4.md).
+3. Decide about Bounce, then Milestone 5: presets.
